@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rodeo Planning — 12 Month Timeline</title>
+<style>
+  :root{
+    --mauve:#7c4a52;
+    --mauve-dark:#5e373d;
+    --rose:#b08a8f;
+    --rose-light:#f3ebec;
+    --paper:#ffffff;
+    --ink:#2c2326;
+    --muted:#9a8b8e;
+    --line:#e7dcde;
+    --done:#8aa17a;
+    --shadow:0 1px 3px rgba(60,30,35,.10),0 6px 18px rgba(60,30,35,.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#faf6f6 0%,#f1e8e9 100%);
+    color:var(--ink);
+    min-height:100vh;
+    padding:24px 16px 80px;
+  }
+  header.app{
+    text-align:center;
+    margin:8px auto 28px;
+    max-width:1200px;
+  }
+  header.app h1{
+    font-family:"Georgia","Times New Roman",serif;
+    letter-spacing:6px;
+    color:var(--mauve);
+    font-size:clamp(26px,4vw,46px);
+    margin:0;
+    text-transform:uppercase;
+  }
+  header.app .sub{
+    color:var(--rose);
+    font-weight:600;
+    letter-spacing:2px;
+    margin-top:6px;
+    font-size:14px;
+    text-transform:uppercase;
+  }
+  .toolbar{
+    max-width:1200px;
+    margin:0 auto 22px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    align-items:center;
+  }
+  .toolbar .count{
+    color:var(--muted);
+    font-size:13px;
+    margin-right:auto;
+    padding-left:4px;
+  }
+  button{
+    font:inherit;
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    transition:.15s;
+  }
+  .btn{
+    background:var(--mauve);
+    color:#fff;
+    padding:9px 16px;
+    font-size:13px;
+    font-weight:600;
+    box-shadow:var(--shadow);
+  }
+  .btn:hover{background:var(--mauve-dark)}
+  .btn.ghost{
+    background:#fff;
+    color:var(--mauve);
+    border:1px solid var(--line);
+    box-shadow:none;
+  }
+  .btn.ghost:hover{background:var(--rose-light)}
+  .grid{
+    max-width:1200px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+  }
+  @media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .month{
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    border:1px solid var(--line);
+  }
+  .month h2{
+    margin:0;
+    background:linear-gradient(135deg,var(--mauve),var(--rose));
+    color:#fff;
+    padding:12px 16px;
+    font-size:17px;
+    letter-spacing:1px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .month h2 .progress{
+    font-size:11px;
+    font-weight:600;
+    background:rgba(255,255,255,.22);
+    padding:3px 9px;
+    border-radius:20px;
+  }
+  .month .body{padding:12px 14px 14px;flex:1;display:flex;flex-direction:column;gap:4px}
+  ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  li.task{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    padding:7px 8px;
+    border-radius:8px;
+    background:var(--rose-light);
+    font-size:14px;
+    line-height:1.35;
+  }
+  li.task .check{
+    appearance:none;
+    width:18px;height:18px;
+    min-width:18px;
+    margin-top:1px;
+    border:2px solid var(--rose);
+    border-radius:5px;
+    cursor:pointer;
+    position:relative;
+    background:#fff;
+  }
+  li.task .check:checked{background:var(--done);border-color:var(--done)}
+  li.task .check:checked::after{
+    content:"✓";
+    color:#fff;
+    font-size:12px;
+    position:absolute;
+    top:-2px;left:2px;
+  }
+  li.task .label{flex:1;word-break:break-word}
+  li.task .del{
+    background:transparent;
+    color:var(--muted);
+    font-size:16px;
+    padding:0 4px;
+    line-height:1;
+    opacity:0;
+  }
+  li.task:hover .del{opacity:1}
+  li.task .del:hover{color:#b5474f}
+  .done-wrap{margin-top:10px}
+  .done-head{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--done);
+    font-weight:700;
+    border-top:1px dashed var(--line);
+    padding-top:8px;
+    margin-bottom:6px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  li.task.done{background:#f1f5ee}
+  li.task.done .label{
+    text-decoration:line-through;
+    color:var(--muted);
+  }
+  .add-row{display:flex;gap:6px;margin-top:auto;padding-top:10px}
+  .add-row input{
+    flex:1;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 10px;
+    font:inherit;
+    font-size:13px;
+    background:#fff;
+  }
+  .add-row input:focus{outline:none;border-color:var(--rose)}
+  .add-row button{
+    background:var(--mauve);
+    color:#fff;
+    width:36px;
+    font-size:18px;
+    font-weight:700;
+  }
+  .add-row button:hover{background:var(--mauve-dark)}
+  .empty{color:var(--muted);font-size:13px;font-style:italic;padding:4px 2px}
+  footer.note{
+    max-width:1200px;
+    margin:30px auto 0;
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>Rodeo Planning</h1>
+  <div class="sub">12 Month Timeline</div>
+</header>
+
+<div class="toolbar">
+  <span class="count" id="count"></span>
+  <button class="btn ghost" onclick="expandAll(true)">Show all done</button>
+  <button class="btn ghost" onclick="expandAll(false)">Hide all done</button>
+  <button class="btn ghost" onclick="exportData()">Backup</button>
+  <button class="btn ghost" onclick="importData()">Restore</button>
+  <button class="btn ghost" onclick="window.print()">Print</button>
+  <button class="btn" onclick="resetAll()">Reset to default</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer class="note">
+  Your changes save automatically in this browser. Use <b>Backup</b> to download a copy you can email or move to another computer, and <b>Restore</b> to load it back.<br>
+  Tip: check the box to mark an activity done — it moves to the month's "Done" list. Uncheck to bring it back. Hover an item to delete it.
+</footer>
+
+<input type="file" id="fileInput" accept="application/json" style="display:none">
+
+<script>
+const STORE_KEY = "rodeoPlanner_v1";
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const DEFAULT_DATA = {
+  January:[{t:"Sheriff's Rangers Dinner"}],
+  February:[{t:"Begin Coin Design"}],
+  March:[{t:"Design Coins"}],
+  April:[{t:"Order GCC Belt Buckles"},{t:"Order Coins"}],
+  May:[
+    {t:"Contact Cactus Ropes for Sponsorship"},
+    {t:"Contact Boot Barn for Sponsorship"},
+    {t:"SB County Fair Meet n Greet"},
+    {t:"Contact Joe, Serrano FFA for calves/goats"},
+    {t:"Contact LL for new GCC"}
+  ],
+  June:[
+    {t:"Email for tickets: VIP, Staff, Gen. Adm., Concert"},
+    {t:"Contact Rangers for SU"},
+    {t:"Contact Porter Green for SU"},
+    {t:"Contact At Risk Youth SU"},
+    {t:"Save the date GCC"},
+    {t:"Follow Up w/LL for new GCC"},
+    {t:"Order Wild Rags"}
+  ],
+  July:[
+    {t:"Coin Sales Begin"},
+    {t:"Contact New GCC"},
+    {t:"Confirm Rangers Sat & Sun SU"},
+    {t:"Schedule LL Visit"},
+    {t:"Order SU volunteer t-shirts"},
+    {t:"Follow Up SU Sign Ups"}
+  ],
+  August:[
+    {t:"8-1 SU Volunteer Sign Ups"},
+    {t:"8-15 SU Sign Up Deadline"},
+    {t:"Order SU Kids t-shirts"},
+    {t:"Email Invite to past GCC Families"},
+    {t:"Follow Up w/Boot Barn sponsorship"}
+  ],
+  September:[
+    {t:"9-1 Contact Larry SB BB"},
+    {t:"9-1 GCC Families Signed Contracts Due"},
+    {t:"Volunteer Reminder Email with schedule"},
+    {t:"9-1 Invite James to Rodeo"},
+    {t:"9-15 Print Photos for Booth"},
+    {t:"Make Rodeo Schedule"}
+  ],
+  October:[
+    {t:"Debrief GCC/SU Volunteer Email"},
+    {t:"Debrief Team Meeting (GCC/SU)"},
+    {t:"Thank you cards to volunteers"}
+  ],
+  November:[],
+  December:[{t:"NFR GCC"}]
+};
+
+let data = load();
+let showDone = {};
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return clone(DEFAULT_DATA);
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+function render(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  let total=0, done=0;
+
+  MONTHS.forEach(m=>{
+    const items = data[m] || [];
+    const active = items.filter(i=>!i.done);
+    const finished = items.filter(i=>i.done);
+    total += items.length;
+    done += finished.length;
+
+    const card = document.createElement("div");
+    card.className = "month";
+
+    const prog = items.length ? `${finished.length}/${items.length}` : "0";
+    card.innerHTML = `
+      <h2>${m}<span class="progress">${prog}</span></h2>
+      <div class="body"></div>`;
+    const body = card.querySelector(".body");
+
+    // Active list
+    const ul = document.createElement("ul");
+    if(active.length===0 && finished.length===0){
+      const e=document.createElement("div");
+      e.className="empty";
+      e.textContent="No activities yet — add one below.";
+      body.appendChild(e);
+    }
+    active.forEach(item=>ul.appendChild(taskEl(m,item)));
+    body.appendChild(ul);
+
+    // Done list
+    if(finished.length){
+      const wrap=document.createElement("div");
+      wrap.className="done-wrap";
+      const open = showDone[m];
+      wrap.innerHTML = `<div class="done-head" style="cursor:pointer">
+          <span>${open?"▾":"▸"}</span> Done (${finished.length})
+        </div>`;
+      wrap.querySelector(".done-head").onclick=()=>{showDone[m]=!showDone[m];render();};
+      if(open){
+        const dul=document.createElement("ul");
+        finished.forEach(item=>dul.appendChild(taskEl(m,item)));
+        wrap.appendChild(dul);
+      }
+      body.appendChild(wrap);
+    }
+
+    // Add row
+    const add=document.createElement("div");
+    add.className="add-row";
+    add.innerHTML=`<input type="text" placeholder="Add activity…" />
+                   <button title="Add">+</button>`;
+    const input=add.querySelector("input");
+    const addFn=()=>{
+      const v=input.value.trim();
+      if(!v) return;
+      data[m].push({t:v});
+      input.value="";
+      save(); render();
+      // refocus same month input
+      setTimeout(()=>{
+        const cards=document.querySelectorAll(".month");
+        const idx=MONTHS.indexOf(m);
+        if(cards[idx]) cards[idx].querySelector(".add-row input").focus();
+      },0);
+    };
+    add.querySelector("button").onclick=addFn;
+    input.addEventListener("keydown",e=>{if(e.key==="Enter")addFn();});
+    body.appendChild(add);
+
+    grid.appendChild(card);
+  });
+
+  document.getElementById("count").textContent =
+    `${done} of ${total} activities done`;
+}
+
+function taskEl(month,item){
+  const li=document.createElement("li");
+  li.className="task"+(item.done?" done":"");
+  const cb=document.createElement("input");
+  cb.type="checkbox";
+  cb.className="check";
+  cb.checked=!!item.done;
+  cb.onchange=()=>{
+    item.done=cb.checked;
+    if(item.done) showDone[month]=true;
+    save(); render();
+  };
+  const label=document.createElement("span");
+  label.className="label";
+  label.textContent=item.t;
+  label.title="Double-click to edit";
+  label.ondblclick=()=>editTask(month,item,label);
+  const del=document.createElement("button");
+  del.className="del";
+  del.innerHTML="&times;";
+  del.title="Delete";
+  del.onclick=()=>{
+    if(confirm("Delete this activity?")){
+      data[month]=data[month].filter(x=>x!==item);
+      save(); render();
+    }
+  };
+  li.append(cb,label,del);
+  return li;
+}
+
+function editTask(month,item,label){
+  const input=document.createElement("input");
+  input.type="text";
+  input.value=item.t;
+  input.style.cssText="flex:1;font:inherit;font-size:14px;border:1px solid var(--rose);border-radius:6px;padding:4px 6px";
+  label.replaceWith(input);
+  input.focus();
+  input.select();
+  const commit=()=>{
+    const v=input.value.trim();
+    if(v) item.t=v;
+    save(); render();
+  };
+  input.addEventListener("keydown",e=>{if(e.key==="Enter")commit();if(e.key==="Escape")render();});
+  input.addEventListener("blur",commit);
+}
+
+function expandAll(state){
+  MONTHS.forEach(m=>showDone[m]=state);
+  render();
+}
+
+function resetAll(){
+  if(confirm("Reset the whole calendar back to the original Rodeo timeline? This erases your changes.")){
+    data=clone(DEFAULT_DATA);
+    showDone={};
+    save(); render();
+  }
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="rodeo-planning-backup.json";
+  a.click();
+}
+
+function importData(){
+  document.getElementById("fileInput").click();
+}
+document.getElementById("fileInput").addEventListener("change",function(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const obj=JSON.parse(ev.target.result);
+      MONTHS.forEach(m=>{ if(!Array.isArray(obj[m])) obj[m]=[]; });
+      data=obj;
+      save(); render();
+      alert("Restored successfully.");
+    }catch(err){ alert("That file could not be read."); }
+  };
+  reader.readAsText(file);
+  e.target.value="";
+});
+
+render();
+</script>
+</body>
+</html>
